@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: poc-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  spark:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: poc-spark
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      - SPARK_MODE=master
+      - SPARK_LOCAL_IP=spark
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    ports:
+      - "8080:8080"
+      - "4040:4040"
+      - "7077:7077"
+      - "8888:8888"
+    volumes:
+      - ./scripts:/app/scripts
+      - ./notebooks:/app/notebooks
+      - ./report:/app/report
+      - ./data:/app/data
+    working_dir: /app
+    command: >
+      bash -c "
+        mkdir -p /app/data &&
+        tail -f /dev/null
+      "
+
+volumes:
+  redis_data:

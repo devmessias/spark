@@ -1,0 +1,11 @@
+# PySpark 4.0+ required for WITH RECURSIVE support
+pyspark>=4.0.0
+
+# Redis client
+redis>=5.0.0
+
+# Graph library (ground truth)
+igraph>=0.11.0
+
+# Numerical
+numpy>=1.24.0
