@@ -804,6 +804,10 @@ object FunctionRegistry {
     expression[InputFileBlockStart]("input_file_block_start"),
     expression[InputFileBlockLength]("input_file_block_length"),
     expression[MonotonicallyIncreasingID]("monotonically_increasing_id"),
+    // async_track functions for recursive CTEs
+    expression[AsyncTrackMinExpression]("async_track_min"),
+    expression[AsyncTrackMaxExpression]("async_track_max"),
+    expression[AsyncTrackFirstExpression]("async_track_first"),
     expression[CurrentDatabase]("current_database"),
     expression[CurrentDatabase]("current_schema", true, Some("3.4.0")),
     expression[CurrentCatalog]("current_catalog"),

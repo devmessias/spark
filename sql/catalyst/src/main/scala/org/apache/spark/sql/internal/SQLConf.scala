@@ -5469,6 +5469,38 @@ object SQLConf {
       .intConf
       .createWithDefault(100)
 
+  val ASYNC_TRACK_ENABLED = buildConf("spark.sql.recursiveCte.asyncTrack.enabled")
+    .doc("When true, enables async_track_min, async_track_max, and async_track_first " +
+      "functions for use in recursive CTEs. These functions maintain partition-local " +
+      "state to filter duplicate rows based on key-value tracking, enabling efficient " +
+      "graph algorithms like shortest path.")
+    .version("4.1.0")
+    .booleanConf
+    .createWithDefault(false)
+
+  val ASYNC_TRACK_BASE_PATH = buildConf("spark.sql.recursiveCte.asyncTrack.basePath")
+    .doc("Base directory path for storing async_track state files. Each experiment " +
+      "creates a subdirectory under this path. If empty, uses system temp directory.")
+    .version("4.1.0")
+    .stringConf
+    .createWithDefault("")
+
+  val ASYNC_TRACK_AUTO_CLEANUP = buildConf("spark.sql.recursiveCte.asyncTrack.autoCleanup")
+    .doc("When true, automatically cleanup async_track state files after query completion. " +
+      "Set to false for debugging or to preserve state across queries.")
+    .version("4.1.0")
+    .booleanConf
+    .createWithDefault(true)
+
+  val ASYNC_TRACK_USE_GLOBAL_STATE = buildConf("spark.sql.recursiveCte.asyncTrack.useGlobalState")
+    .doc("When true, async_track functions use Driver-coordinated global state via RPC, " +
+      "enabling correct async convergence across multiple partitions. When false, uses " +
+      "partition-local state (RocksDB), which is faster but may not converge correctly " +
+      "with multiple partitions. Default is true for correctness.")
+    .version("4.1.0")
+    .booleanConf
+    .createWithDefault(true)
+
   val LEGACY_INLINE_CTE_IN_COMMANDS = buildConf("spark.sql.legacy.inlineCTEInCommands")
     .internal()
     .doc("If true, always inline the CTE relations for the queries in commands. This is the " +

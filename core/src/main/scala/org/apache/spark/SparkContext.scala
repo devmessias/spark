@@ -226,6 +226,7 @@ class SparkContext(config: SparkConf) extends Logging {
   private var _schedulerBackend: SchedulerBackend = _
   private var _taskScheduler: TaskScheduler = _
   private var _heartbeatReceiver: RpcEndpointRef = _
+  private var _asyncTrackCoordinator: RpcEndpointRef = _
   @volatile private var _dagScheduler: DAGScheduler = _
   private var _applicationId: String = _
   private var _applicationAttemptId: Option[String] = None
@@ -351,6 +352,8 @@ class SparkContext(config: SparkConf) extends Logging {
   }
 
   private[spark] def shuffleDriverComponents: ShuffleDriverComponents = _shuffleDriverComponents
+
+  private[spark] def asyncTrackCoordinator: RpcEndpointRef = _asyncTrackCoordinator
 
   /**
    * A unique identifier for the Spark application.
@@ -589,6 +592,12 @@ class SparkContext(config: SparkConf) extends Logging {
     // retrieve "HeartbeatReceiver" in the constructor. (SPARK-6640)
     _heartbeatReceiver = env.rpcEnv.setupEndpoint(
       HeartbeatReceiver.ENDPOINT_NAME, new HeartbeatReceiver(this))
+
+    // Register AsyncTrackCoordinator for global state coordination in recursive CTEs.
+    // This enables async_track_* expressions to maintain global state across partitions.
+    _asyncTrackCoordinator = env.rpcEnv.setupEndpoint(
+      AsyncTrackCoordinator.ENDPOINT_NAME, new AsyncTrackCoordinator(env.rpcEnv))
+    logInfo("Registered AsyncTrackCoordinator endpoint")
 
     // Initialize any plugins before initializing the task scheduler and resource profile manager.
     _plugins = PluginContainer(this, _resources.asJava)
